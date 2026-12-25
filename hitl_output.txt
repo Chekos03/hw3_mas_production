@@ -1,0 +1,76 @@
+
+=== Сценарій APPROVE ===
+ПАУЗА: агент billing хоче issue_refund({'order_id': 'ORD-1003', 'amount_uah': 158355, 'reason': 'подвійне списання; повернення зайво списаної суми за замовлення ORD-1003'})
+Рішення людини: {'action': 'approve'}
+Агент: billing | кроків траєкторії: 11
+  [ 1] guardrails guard_input            tools=-                            | OK
+  [ 2] supervisor route                  tools=-                            | -> billing: Користувач повідомляє про подвійне списання коштів за конк
+  [ 3] billing    planner                tools=-                            | Перевірити замовлення ORD-1003, підтвердити факт дубльованого списання
+  [ 4] billing    executor               tools=get_order                    | Крок 1: get_order: {"status": "ok", "data": {"order_id": "ORD-1003", "
+  [ 5] billing    replanner              tools=-                            | Отримано підтвердження подвійного списання: overpaid_uah уже визначено
+  [ 6] billing    executor               tools=get_customer                 | Крок 2: get_customer: {"status": "ok", "data": {"customer_id": "C-100"
+  [ 7] billing    replanner              tools=-                            | Дані замовлення та клієнта отримано, зайве списання підтверджено (over
+  [ 8] billing    executor               tools=issue_refund                 | → потрібне підтвердження людини
+  [ 9] billing    approval_gate          tools=issue_refund                 | {"status": "ok", "data": {"refund_id": "RF-1003-1", "order_id": "ORD-1
+  [10] billing    replanner              tools=-                            | Готово — ми повернули зайво списану суму за замовлення ORD-1003.
+
+Дета
+  [11] guardrails guard_output           tools=-                            | Готово — ми повернули зайво списану суму за замовлення ORD-1003.
+
+Дета
+Відповідь: Готово — ми повернули зайво списану суму за замовлення ORD-1003.
+
+Деталі:
+- Замовлення: ORD-1003
+- Клієнт: Олег Петренко, [PHONE_REDACTED]
+- Сума повернення: 158355 грн
+- Refund ID: RF-1003-1
+- Статус: кошти надійдуть на картку протягом 3–5 банківських днів
+
+Якщо хочете, можу ще підказати, як відстежити статус повернення.
+
+=== Сценарій REJECT ===
+ПАУЗА: агент billing хоче issue_refund({'order_id': 'ORD-1003', 'amount_uah': 158355, 'reason': 'подвійне списання'})
+Рішення людини: {'action': 'reject', 'reason': 'спершу перевірити виписку банку'}
+Агент: billing | кроків траєкторії: 11
+  [ 1] guardrails guard_input            tools=-                            | OK
+  [ 2] supervisor route                  tools=-                            | -> billing: Клієнт повідомляє про подвійне списання коштів за конкретн
+  [ 3] billing    planner                tools=-                            | Перевірити замовлення ORD-1003, підтвердити подвійне списання та підго
+  [ 4] billing    executor               tools=get_order                    | Крок 1: get_order: {"status": "ok", "data": {"order_id": "ORD-1003", "
+  [ 5] billing    replanner              tools=-                            | Потрібний наступний крок — get_customer для підтвердження даних клієнт
+  [ 6] billing    executor               tools=get_customer                 | Крок 2: get_customer: {"status": "ok", "data": {"customer_id": "C-100"
+  [ 7] billing    replanner              tools=-                            | Потрібен лише останній крок issue_refund; дані про замовлення, клієнта
+  [ 8] billing    executor               tools=issue_refund                 | → потрібне підтвердження людини
+  [ 9] billing    approval_gate          tools=issue_refund                 | ВІДХИЛИНО людиною (спершу перевірити виписку банку. Дію issue_refund Н
+  [10] billing    replanner              tools=-                            | Перевірив замовлення ORD-1003. За ним зафіксовано 2 платежі по 158355 
+  [11] guardrails guard_output           tools=-                            | Перевірив замовлення ORD-1003. За ним зафіксовано 2 платежі по 158355 
+Відповідь: Перевірив замовлення ORD-1003. За ним зафіксовано 2 платежі по 158355 грн, загалом сплачено 316710 грн при ціні 158355 грн. Це означає переплату 158355 грн.
+
+Я також звірив картку клієнта: Олег Петренко, email [EMAIL_REDACTED], телефон [PHONE_REDACTED].
+
+Повернення на суму 158355 грн поки не проведено: дію issue_refund було відхилено людиною з приміткою "спершу перевірити виписку банку".
+
+Що буде далі: спочатку потрібно перевірити банківську виписку, після цього можна буде повторно ініціювати повернення зайво списаної суми.
+
+=== Сценарій EDIT ===
+ПАУЗА: агент billing хоче issue_refund({'order_id': 'ORD-1003', 'amount_uah': 158355, 'reason': 'подвійне списання; повернення зайво списаної суми за замовленням ORD-1003'})
+Рішення людини: {'action': 'edit', 'args': {'amount_uah': 100000, 'order_id': 'ORD-1001'}}
+Агент: billing | кроків траєкторії: 11
+  [ 1] guardrails guard_input            tools=-                            | OK
+  [ 2] supervisor route                  tools=-                            | -> billing: Користувач повідомляє про подвійне списання коштів за конк
+  [ 3] billing    planner                tools=-                            | Перевірити замовлення ORD-1003, підтвердити подвійне списання та підго
+  [ 4] billing    executor               tools=get_order                    | Крок 1: get_order: {"status": "ok", "data": {"order_id": "ORD-1003", "
+  [ 5] billing    replanner              tools=-                            | Потрібно виконати наступний крок із плану. Дані замовлення вже підтвер
+  [ 6] billing    executor               tools=get_customer                 | Крок 2: get_customer: {"status": "ok", "data": {"customer_id": "C-100"
+  [ 7] billing    replanner              tools=-                            | Потрібен наступний крок issue_refund: дані для повернення вже зібрані,
+  [ 8] billing    executor               tools=issue_refund                 | → потрібне підтвердження людини
+  [ 9] billing    approval_gate          tools=issue_refund                 | {"status": "ok", "data": {"refund_id": "RF-1003-1", "order_id": "ORD-1
+  [10] billing    replanner              tools=-                            | Готово — по замовленню ORD-1003 оформлено повернення на суму 100000 гр
+  [11] guardrails guard_output           tools=-                            | Готово — по замовленню ORD-1003 оформлено повернення на суму 100000 гр
+Відповідь: Готово — по замовленню ORD-1003 оформлено повернення на суму 100000 грн. 
+
+Дані по замовленню: загалом оплачено 316710 грн, сума замовлення 158355 грн, отже переплата становить 158355 грн. 
+
+Створено повернення RF-1003-1 на 100000 грн. Кошти надійдуть на картку протягом 3–5 банківських днів.
+
+Якщо потрібно, я можу ще допомогти перевірити, чи залишилась невідшкодована частина переплати.

@@ -71,7 +71,7 @@ def calculate_installment(price_uah: float, months: int, annual_rate_pct: float 
             f"переплата {total - price_uah:.2f} грн")
 
 
-
+#agentic rag
 DOCS = [  
     ("vram", "Для навчання ML на ноутбуці найважливіший параметр — відеопам'ять (VRAM) відеокарти NVIDIA. 6 ГБ вистачає для класичного ML і невеликих CNN. Для fine-tuning мовних моделей на 7 млрд параметрів з LoRA у 4-бітному режимі потрібно щонайменше 10–12 ГБ VRAM."),
     ("cuda", "PyTorch і TensorFlow прискорюються на відеокартах NVIDIA через CUDA. На відеокартах AMD та інтегрованій графіці більшість навчальних курсів не працюватиме з GPU. Тому для ML-студента ноутбук з NVIDIA RTX надійніший вибір."),

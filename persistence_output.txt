@@ -1,0 +1,25 @@
+[процес 12967] Етап 1: старт, впадемо посеред плану billing (після кроку 1)
+  виконано вузол main/guard_input
+  виконано вузол main/supervisor
+  виконано вузол billing/planner
+  виконано вузол billing/executor
+  виконано вузол billing/replanner
+  💥 КРАХ процесу (os._exit) — як вимкнене світло
+Процес етапу 1 завершився з кодом 1
+
+[процес 12966] Етап 2: знайдено незавершений thread persist-001
+  наступний вузол: ('billing',) → всередині billing: ('replanner',)
+  план: ['get_order: отримати дані замовлення ORD-1002, щоб взяти ціну та статус.', 'calculate_installment: порахувати щомісячний платіж, загальну суму і переплату для 12 місяців під 24% річних на основі ціни замовлення.', 'get_customer: за потреби уточнити картку клієнта для звернення та перевірки рівня обслуговування.']
+  виконано кроків: 1 → ['Крок 1: get_order: {"status": "ok", "data": {"order_id": "ORD-1002", "customer_id": "C-101", "model": "Lenovo LOQ 15ARP10E", "price_uah": 59999, "status": "delivered", "delive
+  Продовжуємо: app.invoke(None, config)
+Агент: billing | кроків траєкторії: 8
+  [ 1] guardrails guard_input            tools=-                            | OK
+  [ 2] supervisor route                  tools=-                            | -> billing: Користувач питає про щомісячний платіж за конкретним замов
+  [ 3] billing    planner                tools=-                            | Розрахувати щомісячний платіж за замовлення ORD-1002 для розстрочки на
+  [ 4] billing    executor               tools=get_order                    | Крок 1: get_order: {"status": "ok", "data": {"order_id": "ORD-1002", "
+  [ 5] billing    replanner              tools=-                            | Потрібен ще крок calculate_installment, щоб обчислити щомісячний платі
+  [ 6] billing    executor               tools=calculate_installment        | Крок 2: calculate_installment: Платіж: 5673.48 грн/міс × 12 міс = 6808
+  [ 7] billing    replanner              tools=-                            | За замовлення ORD-1002 при розстрочці на 12 місяців під 24% річних ваш
+  [ 8] guardrails guard_output           tools=-                            | За замовлення ORD-1002 при розстрочці на 12 місяців під 24% річних ваш
+Відповідь: За замовлення ORD-1002 при розстрочці на 12 місяців під 24% річних ваш щомісячний платіж становитиме 5 673,48 грн. Загальна сума за 12 місяців — 68 081,77 грн, переплата — 8 082,77 грн.
+Планер викликався 1 раз(и): план не складали заново, продовжили з місця краху.

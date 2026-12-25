@@ -7,7 +7,7 @@ from pathlib import Path
 
 def log_step(agent_name: str, node_name: str, input_data, output_data,
              tool_calls: list | None = None, duration_ms: int = 0) -> dict:
-    """Один крок траєкторії: ХТО (agent_name), ДЕ (node_name), що отримав і що віддав."""
+    """Один крок траєкторії: кто (agent_name), де (node_name), що отримав і що віддав"""
     return {
         "id": uuid.uuid4().hex[:8],  
         "agent_name": agent_name,
@@ -21,16 +21,12 @@ def log_step(agent_name: str, node_name: str, input_data, output_data,
 
 
 def merge_steps(old: list, new: list) -> list:
-    """Редьюсер для поля trajectory: дописує лише кроки з НОВИМИ id.
-    Чому не operator.add: підграф (billing) повертає батьківському графу ВЕСЬ свій список,
-    і operator.add задублював би старі кроки. Так само працює add_messages для повідомлень
-    """
+    """Редьюсер для поля trajectory: дописує лише кроки з НОВИМИ id"""
     seen = {s["id"] for s in old}
     return old + [s for s in new if s["id"] not in seen]
 
 
 class Timer:
-    """with Timer() as t: ... → t.ms — скільки мілісекунд тривав блок."""
     def __enter__(self):
         self.t0 = time.monotonic()
         return self

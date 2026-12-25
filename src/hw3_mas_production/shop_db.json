@@ -1,0 +1,76 @@
+{
+  "customers": {
+    "C-100": {
+      "name": "Олег Петренко",
+      "email": "oleh.petrenko@example.com",
+      "phone": "+380501234567",
+      "tier": "gold"
+    },
+    "C-101": {
+      "name": "Марія Коваленко",
+      "email": "maria.kovalenko@example.com",
+      "phone": "+380671112233",
+      "tier": "standard"
+    },
+    "C-102": {
+      "name": "Ігор Бондар",
+      "email": "ihor.bondar@example.com",
+      "phone": "+380931234567",
+      "tier": "standard"
+    }
+  },
+  "orders": {
+    "ORD-1001": {
+      "customer_id": "C-100",
+      "model": "Acer Nitro V 15",
+      "price_uah": 69999,
+      "status": "delivered",
+      "delivered_at": "2026-12-20",
+      "payments": [
+        69999
+      ],
+      "refunds": []
+    },
+    "ORD-1002": {
+      "customer_id": "C-101",
+      "model": "Lenovo LOQ 15ARP10E",
+      "price_uah": 59999,
+      "status": "delivered",
+      "delivered_at": "2026-06-08",
+      "payments": [
+        59999
+      ],
+      "refunds": []
+    },
+    "ORD-1003": {
+      "customer_id": "C-100",
+      "model": "Acer Nitro 18 AI",
+      "price_uah": 158355,
+      "status": "in_transit",
+      "delivered_at": null,
+      "payments": [
+        158355,
+        158355
+      ],
+      "refunds": [
+        {
+          "refund_id": "RF-1003-1",
+          "amount_uah": 100000.0,
+          "reason": "подвійне списання; повернення зайво списаної суми за замовленням ORD-1003",
+          "date": "2026-12-25"
+        }
+      ]
+    },
+    "ORD-1004": {
+      "customer_id": "C-102",
+      "model": "Lenovo LOQ 15ARP10E",
+      "price_uah": 59999,
+      "status": "delivered",
+      "delivered_at": "2025-10-31",
+      "payments": [
+        59999
+      ],
+      "refunds": []
+    }
+  }
+}
